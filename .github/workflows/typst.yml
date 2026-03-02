@@ -1,0 +1,41 @@
+name: Compile Typst to PDF
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.typ'
+      - '.github/workflows/typst.yml'
+  pull_request:
+    paths:
+      - '**.typ'
+  workflow_dispatch:
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Typst
+        uses: typst/action@v1
+        with:
+          version: latest
+
+      - name: Compile CV.typ
+        run: typst compile CV.typ
+
+      - name: Compile CV copy.typ
+        run: typst compile "CV copy.typ"
+
+      - name: Compile Project02-Plan.typ
+        run: typst compile Project02-Plan.typ
+
+      - name: Upload PDFs
+        uses: actions/upload-artifact@v4
+        with:
+          name: typst-pdfs
+          path: |
+            *.pdf
+          retention-days: 30
